@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from collections.abc import Mapping
 from datetime import UTC, datetime
 
-from .const import FIELDS, VERSION
+import aiohttp
+
+from .const import FIELDS, UPLOAD_TIMEOUT, VERSION
 
 URL = "https://rtupdate.wunderground.com/weatherstation/updateweatherstation.php"
 
@@ -24,6 +27,14 @@ _FORMATS: dict[str, tuple[int, float | None, float | None]] = {
     "pressure": (2, None, None),
     "dew_point": (1, None, None),
 }
+
+
+class WuError(Exception):
+    """An upload failed. The text is safe to log: it never holds the key."""
+
+
+class WuAuthError(WuError):
+    """WU rejected the station ID or key."""
 
 
 def normalize_station_id(value: str) -> str:
@@ -74,3 +85,29 @@ def build_params(
         "rtfreq": str(rtfreq),
         **fields,
     }
+
+
+async def upload(
+    session: aiohttp.ClientSession,
+    params: Mapping[str, str],
+    timeout: float = UPLOAD_TIMEOUT,
+) -> None:
+    """Send one upload; raise WuError unless WU replies success."""
+    # aiohttp error text can include the URL with the key, so it is never used.
+    try:
+        async with asyncio.timeout(timeout):
+            async with session.get(URL, params=params) as response:
+                status = response.status
+                body = (await response.text()).strip()
+    except TimeoutError:
+        raise WuError("timeout") from None
+    except aiohttp.ClientError as err:
+        raise WuError(f"connection error: {type(err).__name__}") from None
+
+    if status != 200:
+        raise WuError(f"HTTP {status}")
+    if body == "success":
+        return
+    if "INVALIDPASSWORDID" in body:
+        raise WuAuthError("invalid station ID or key")
+    raise WuError(f"unexpected reply: {body[:100]}")
