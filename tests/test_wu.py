@@ -75,7 +75,7 @@ def test_build_params():
         "PASSWORD": "secretkey",
         "action": "updateraw",
         "dateutc": "2026-12-19 20:01:02",
-        "softwaretype": "HomeAssistant-wunderground_post-0.1.0",
+        "softwaretype": "HomeAssistant-wunderground_post-0.1.1",
         "realtime": "1",
         "rtfreq": "5",
         "tempf": "50.0",

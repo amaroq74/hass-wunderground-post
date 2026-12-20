@@ -25,5 +25,5 @@ async def test_setup_and_unload(hass, aioclient_mock, freezer):
     assert entry.state is ConfigEntryState.NOT_LOADED
     await advance(hass, freezer, 120)
     hass.states.async_set("sensor.test_wind_direction", "30")
-    await hass.async_block_till_done(wait_background_tasks=True)
+    await advance(hass, freezer, 2)
     assert aioclient_mock.call_count == 0

@@ -1,7 +1,7 @@
 """Constants for the Weather Underground Post integration."""
 
 DOMAIN = "wunderground_post"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 CONF_STATION_ID = "station_id"
 CONF_STATION_KEY = "station_key"
@@ -29,3 +29,6 @@ DEFAULT_MIN_GAP = 5
 MIN_MIN_GAP = 3
 MAX_MIN_GAP = 60
 UPLOAD_TIMEOUT = 15
+# Seconds to wait after a trigger change, so the other values that arrive with
+# it (e.g. the rest of the same radio packet) are read too.
+SETTLE_DELAY = 1.0

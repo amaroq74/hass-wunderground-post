@@ -32,6 +32,7 @@ from .const import (
     CONF_STATION_KEY,
     CONF_TRIGGER,
     FIELDS,
+    SETTLE_DELAY,
 )
 from .weather import read_weather
 from .wu import WuError, build_params, format_fields, upload
@@ -75,11 +76,13 @@ class Poster:
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[CALLBACK_TYPE] = []
         self._unsub_pending: CALLBACK_TYPE | None = None
+        self._unsub_settle: CALLBACK_TYPE | None = None
         self._task: asyncio.Task | None = None
         self._last_start: float | None = None
         self._pending: str | None = None
         self._failing = False
         self._fire_job = HassJob(self._fire_pending, cancel_on_shutdown=True)
+        self._settle_job = HassJob(self._settled, cancel_on_shutdown=True)
 
     def start(self) -> None:
         """Start the interval timer and the trigger-sensor listener."""
@@ -107,6 +110,9 @@ class Poster:
         if self._unsub_pending:
             self._unsub_pending()
             self._unsub_pending = None
+        if self._unsub_settle:
+            self._unsub_settle()
+            self._unsub_settle = None
         self._pending = None
         if self._task and not self._task.done():
             self._task.cancel()
@@ -135,6 +141,15 @@ class Poster:
             return
         if new.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
             return
+        if self.enabled and self._unsub_settle is None:
+            # Changes inside the settle delay become one request.
+            self._unsub_settle = async_call_later(
+                self.hass, SETTLE_DELAY, self._settle_job
+            )
+
+    @callback
+    def _settled(self, _now: datetime) -> None:
+        self._unsub_settle = None
         if self.enabled:
             self.request(TRIGGER_SENSOR)
 

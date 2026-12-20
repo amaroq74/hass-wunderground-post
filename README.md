@@ -35,6 +35,9 @@ keeps the trigger from flooding Weather Underground.
 - **Trigger sensor.** Optional. A post is requested whenever its state changes
   (attribute-only changes, `unknown` and `unavailable` are ignored). Left
   empty, the wind direction sensor is used. With neither, only the interval posts.
+  After a change, the post waits 1 second, so values that arrive together with
+  the trigger (such as the rest of the same radio packet) are included. Changes
+  within that second become one post.
 - **Weather sensors**, one optional picker per field (below).
 
 The key, timing and sensors can be changed later through **Configure** on the

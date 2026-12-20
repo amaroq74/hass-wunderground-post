@@ -8,5 +8,5 @@
   "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/amaroq74/hass-wunderground-post/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

@@ -171,7 +171,9 @@ sensor per setup.
 One poster per entry. Every post request goes through one path:
 
 - Sources: the interval timer (`async_track_time_interval`), a state change of
-  the trigger sensor (new state differs from old; attribute-only changes and
+  the trigger sensor, requested 1 s after the change so values published in the
+  same burst are read too (added 2026-12-20; changes within the second become
+  one request) (new state differs from old; attribute-only changes and
   changes to `unknown`/`unavailable` are ignored), and the "Post now" button.
 - If no post is running and the last post started at least the minimum gap
   ago, post now. Otherwise mark a post pending and schedule it for when the
