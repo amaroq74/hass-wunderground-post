@@ -28,7 +28,7 @@ async def test_switch_off_stops_posts(hass, aioclient_mock, freezer):
     )
     assert hass.states.get(SWITCH).state == "off"
     await advance(hass, freezer, 60)
-    hass.states.async_set("sensor.test_wind_gust", "30")
+    hass.states.async_set("sensor.test_wind_direction", "30")
     await hass.async_block_till_done(wait_background_tasks=True)
     assert aioclient_mock.call_count == 0
     await hass.services.async_call(

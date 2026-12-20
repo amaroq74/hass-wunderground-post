@@ -37,9 +37,9 @@ async def poster(hass, aioclient_mock):
         p.stop()
 
 
-async def gust(hass, value):
+async def direction(hass, value):
     hass.states.async_set(
-        "sensor.test_wind_gust", value, {"unit_of_measurement": "mph"}
+        "sensor.test_wind_direction", value, {"unit_of_measurement": "°"}
     )
     await hass.async_block_till_done(wait_background_tasks=True)
 
@@ -67,33 +67,40 @@ async def test_interval_posts(hass, aioclient_mock, poster, freezer):
 
 async def test_trigger_posts(hass, aioclient_mock, poster):
     p = poster()
-    await gust(hass, "12")
+    await direction(hass, "12")
     assert aioclient_mock.call_count == 1
-    assert sent_params(aioclient_mock)[0]["windgustmph"] == "12.0"
+    assert sent_params(aioclient_mock)[0]["winddir"] == "12"
     assert p.last_result.trigger == "sensor"
+
+
+async def test_gust_change_does_not_trigger_by_default(hass, aioclient_mock, poster):
+    poster()
+    hass.states.async_set("sensor.test_wind_gust", "30", {"unit_of_measurement": "mph"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert aioclient_mock.call_count == 0
 
 
 async def test_attribute_only_and_unavailable_ignored(hass, aioclient_mock, poster):
     poster()
     hass.states.async_set(
-        "sensor.test_wind_gust", "10", {"unit_of_measurement": "mph", "x": 1}
+        "sensor.test_wind_direction", "180", {"unit_of_measurement": "°", "x": 1}
     )
     await hass.async_block_till_done(wait_background_tasks=True)
-    await gust(hass, "unavailable")
+    await direction(hass, "unavailable")
     assert aioclient_mock.call_count == 0
 
 
 async def test_burst_coalesces_to_one_post(hass, aioclient_mock, poster, freezer):
     poster()
-    await gust(hass, "11")
+    await direction(hass, "11")
     assert aioclient_mock.call_count == 1
     for value in ("12", "13", "14"):
         await advance(hass, freezer, 0.3)
-        await gust(hass, value)
+        await direction(hass, value)
     assert aioclient_mock.call_count == 1
     await advance(hass, freezer, 5)
     assert aioclient_mock.call_count == 2
-    assert sent_params(aioclient_mock)[1]["windgustmph"] == "14.0"
+    assert sent_params(aioclient_mock)[1]["winddir"] == "14"
     await advance(hass, freezer, 10)
     assert aioclient_mock.call_count == 2
 
@@ -101,7 +108,7 @@ async def test_burst_coalesces_to_one_post(hass, aioclient_mock, poster, freezer
 async def test_gap_applies_to_interval_tick(hass, aioclient_mock, poster, freezer):
     poster()
     await advance(hass, freezer, 57)
-    await gust(hass, "11")
+    await direction(hass, "11")
     assert aioclient_mock.call_count == 1
     await advance(hass, freezer, 3)  # t=60: tick held until t=62
     assert aioclient_mock.call_count == 1
@@ -114,7 +121,7 @@ async def test_gap_applies_to_interval_tick(hass, aioclient_mock, poster, freeze
 async def test_explicit_trigger_sensor(hass, aioclient_mock, poster):
     hass.states.async_set("sensor.other", "1")
     poster(**{CONF_TRIGGER: "sensor.other"})
-    await gust(hass, "11")
+    await direction(hass, "11")
     assert aioclient_mock.call_count == 0
     hass.states.async_set("sensor.other", "2")
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -126,7 +133,7 @@ async def test_disabled_blocks_timer_and_sensor_not_button(
 ):
     p = poster()
     p.enabled = False
-    await gust(hass, "11")
+    await direction(hass, "11")
     await advance(hass, freezer, 60)
     assert aioclient_mock.call_count == 0
     p.request("button")
@@ -171,8 +178,8 @@ async def test_failure_recorded_and_logged_once(
 
 async def test_stop_cancels_pending(hass, aioclient_mock, poster, freezer):
     p = poster()
-    await gust(hass, "11")
-    await gust(hass, "12")
+    await direction(hass, "11")
+    await direction(hass, "12")
     p.stop()
     await advance(hass, freezer, 10)
     assert aioclient_mock.call_count == 1
@@ -195,7 +202,7 @@ async def test_clock_step_back_does_not_block(hass, aioclient_mock, poster, free
     await hass.async_block_till_done(wait_background_tasks=True)
     assert aioclient_mock.call_count == 1
     freezer.tick(timedelta(hours=-1))
-    await gust(hass, "11")
+    await direction(hass, "11")
     await advance(hass, freezer, 6)
     assert aioclient_mock.call_count == 2
 

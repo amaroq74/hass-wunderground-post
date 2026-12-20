@@ -45,7 +45,7 @@
         "data_description": {
           "interval": "Between 30 seconds and 60 minutes.",
           "min_gap": "No two posts go out closer together than this, whatever triggers them.",
-          "trigger_sensor": "Leave empty to use the wind gust sensor."
+          "trigger_sensor": "Leave empty to use the wind direction sensor."
         }
       }
     },
@@ -81,7 +81,7 @@
         "data_description": {
           "interval": "Between 30 seconds and 60 minutes.",
           "min_gap": "No two posts go out closer together than this, whatever triggers them.",
-          "trigger_sensor": "Leave empty to use the wind gust sensor."
+          "trigger_sensor": "Leave empty to use the wind direction sensor."
         }
       }
     },

@@ -2,8 +2,9 @@
 
 Uploads your weather station's data to a Weather Underground personal weather
 station, built from Home Assistant sensors. It posts on a fixed interval (every
-minute by default), and also whenever a trigger sensor, normally wind gust,
-changes, so gusts show up on Weather Underground as they happen. A minimum gap
+minute by default), and also whenever a trigger sensor, normally wind
+direction, changes, so wind shifts show up on Weather Underground as they
+happen. A minimum gap
 keeps the trigger from flooding Weather Underground.
 
 ## Installation
@@ -33,7 +34,7 @@ keeps the trigger from flooding Weather Underground.
   sensors at that moment, so the newest values are sent.
 - **Trigger sensor.** Optional. A post is requested whenever its state changes
   (attribute-only changes, `unknown` and `unavailable` are ignored). Left
-  empty, the wind gust sensor is used. With neither, only the interval posts.
+  empty, the wind direction sensor is used. With neither, only the interval posts.
 - **Weather sensors**, one optional picker per field (below).
 
 The key, timing and sensors can be changed later through **Configure** on the

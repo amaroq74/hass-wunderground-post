@@ -69,7 +69,7 @@ class Poster:
         self._gap = float(options[CONF_MIN_GAP])
         self._sensors = {name: options.get(f"sensor_{name}") or "" for name in FIELDS}
         self._trigger_entity = (
-            options.get(CONF_TRIGGER) or self._sensors["wind_gust"] or None
+            options.get(CONF_TRIGGER) or self._sensors["wind_direction"] or None
         )
         self._warned: set[str] = set()
         self._listeners: list[Callable[[], None]] = []
