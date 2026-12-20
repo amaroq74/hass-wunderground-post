@@ -1,0 +1,100 @@
+# Weather Underground Post for Home Assistant
+
+Uploads your weather station's data to a Weather Underground personal weather
+station, built from Home Assistant sensors. It posts on a fixed interval (every
+minute by default), and also whenever a trigger sensor, normally wind gust,
+changes, so gusts show up on Weather Underground as they happen. A minimum gap
+keeps the trigger from flooding Weather Underground.
+
+## Installation
+
+1. In HACS, open the menu and choose **Custom repositories**. Add
+   `https://github.com/amaroq74/hass-wunderground-post` with category
+   **Integration**.
+2. Install **Weather Underground Post** and restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration → Weather
+   Underground Post**.
+
+## Setup
+
+**Station**
+
+- **Station ID** and **Station key**, from your device's page under **My
+  Devices** on Weather Underground. The ID is stored in uppercase; each station
+  can be added once. Setup sends one upload with no weather values to check
+  them.
+
+**Timing and weather sensors**
+
+- **Post interval.** Default 1 minute, 30 seconds to 60 minutes.
+- **Minimum gap between posts.** Default 5 seconds, 3 to 60. No two posts go
+  out closer together than this, whatever triggers them. Requests that arrive
+  inside the gap are combined into one post when the gap ends, which reads the
+  sensors at that moment, so the newest values are sent.
+- **Trigger sensor.** Optional. A post is requested whenever its state changes
+  (attribute-only changes, `unknown` and `unavailable` are ignored). Left
+  empty, the wind gust sensor is used. With neither, only the interval posts.
+- **Weather sensors**, one optional picker per field (below).
+
+The key, timing and sensors can be changed later through **Configure** on the
+entry. A changed key is checked again. Saving reloads the entry.
+
+## Fields and units
+
+| Sensor | Sent as | Unit sent |
+|---|---|---|
+| Wind direction | `winddir` | degrees, whole, 0–360 |
+| Wind speed (sustained) | `windspeedmph` | mph, 1 decimal |
+| Wind gust | `windgustmph` | mph, 1 decimal |
+| Outdoor temperature | `tempf` | °F, 1 decimal |
+| Rain over the last hour | `rainin` | inches, 2 decimals |
+| Rain since midnight | `dailyrainin` | inches, 2 decimals |
+| Outdoor humidity | `humidity` | %, whole, 0–100 |
+| Barometric pressure | `baromin` | inHg, 2 decimals |
+| Dew point | `dewptf` | °F, 1 decimal |
+
+Values are converted from the sensor's unit with Home Assistant's unit
+converters, so °C, km/h, m/s, mm, hPa and so on all work. The rain-last-hour
+picker also accepts a rain-rate sensor (`in/h`, `mm/h`): its rate is sent as
+the rain over the last hour.
+
+If a sensor's unit is missing or not one Home Assistant knows (for example
+`Deg` or `INPH`), the value is assumed to already be in the unit sent, and a
+warning is logged once.
+
+A sensor that is `unknown`, `unavailable` or not a number is left out of the
+post. If no sensor has a value, nothing is sent and the last-post sensor shows
+`no weather data`.
+
+## Entities
+
+One device per station, `Weather Underground <STATION ID>`:
+
+- **Uploads** (switch). On by default and kept across restarts. While off, the
+  interval and the trigger sensor post nothing.
+- **Last post** (sensor). Time of the last attempt, with attributes `result`
+  (`ok` or the error), `trigger` (`interval`, `sensor` or `button`) and
+  `fields` (the weather values sent). The station key is never shown or
+  logged.
+- **Post now** (button). Requests a post right away, subject to the minimum
+  gap, even when Uploads is off.
+
+A failed post is logged as a warning once; repeats are logged at debug level
+until posts work again. Failed posts are not retried: the next one carries
+newer data.
+
+## Replacing a pyscript uploader
+
+If you post to Weather Underground from a pyscript or automation today:
+
+1. Add this integration with the same station ID and key, and pick the same
+   sensors.
+2. Remove the old upload function and its triggers, so data is not sent twice.
+3. Remove the station ID and key from the old configuration or secrets if
+   nothing else uses them.
+4. Check your station's page on Weather Underground to confirm that data is
+   arriving.
+
+## License
+
+GPLv3. See [LICENSE](LICENSE).
