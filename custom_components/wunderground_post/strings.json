@@ -1,0 +1,19 @@
+{
+  "entity": {
+    "switch": {
+      "uploads": {
+        "name": "Uploads"
+      }
+    },
+    "sensor": {
+      "last_post": {
+        "name": "Last post"
+      }
+    },
+    "button": {
+      "post_now": {
+        "name": "Post now"
+      }
+    }
+  }
+}
