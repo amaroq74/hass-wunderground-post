@@ -19,7 +19,8 @@ HACS.
 ## Goals
 
 - Post to WU every 1 minute (configurable).
-- Post additionally whenever the wind gust sensor changes, with a minimum gap
+- Post additionally whenever the wind direction sensor changes (changed from
+  wind gust by the owner on 2026-12-20), with a minimum gap
   between posts (default 5 s, configurable). A change inside the gap is held
   and posted when the gap ends, so the newest value is never lost.
 - Every WU field comes from a sensor chosen in the UI.
@@ -118,9 +119,9 @@ Step 2, schedule and sensors:
 
 - **Post interval**, duration, default 1 min, range 30 s – 60 min **(call)**.
 - **Minimum gap**, seconds, default 5, range 3–60 **(call)**.
-- **Trigger sensor**, optional entity picker, default the entity chosen for
-  wind gust **(call: if left empty, the wind gust sensor is used; if neither
-  is set, only the interval posts)**.
+- **Trigger sensor**, optional entity picker. If left empty, the wind
+  direction sensor is used (owner's decision, 2026-12-20, matching the
+  pyscript); if neither is set, only the interval posts.
 - **Sensors**, one optional entity picker per WU field in the table above.
   Any `sensor` entity is accepted, not filtered by device class.
 

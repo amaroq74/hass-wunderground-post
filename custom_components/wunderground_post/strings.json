@@ -1,0 +1,95 @@
+{
+  "entity": {
+    "switch": {
+      "uploads": {
+        "name": "Uploads"
+      }
+    },
+    "sensor": {
+      "last_post": {
+        "name": "Last post"
+      }
+    },
+    "button": {
+      "post_now": {
+        "name": "Post now"
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Weather Underground station",
+        "description": "The station ID and station key from your Weather Underground device settings.",
+        "data": {
+          "station_id": "Station ID",
+          "station_key": "Station key"
+        }
+      },
+      "settings": {
+        "title": "Timing and weather sensors",
+        "data": {
+          "interval": "Post interval",
+          "min_gap": "Minimum gap between posts",
+          "trigger_sensor": "Trigger sensor (posts when it changes)",
+          "sensor_wind_direction": "Wind direction",
+          "sensor_wind_speed": "Wind speed (sustained)",
+          "sensor_wind_gust": "Wind gust",
+          "sensor_temperature": "Outdoor temperature",
+          "sensor_rain_hour": "Rain over the last hour (or rain rate)",
+          "sensor_rain_day": "Rain since midnight",
+          "sensor_humidity": "Outdoor humidity",
+          "sensor_pressure": "Barometric pressure",
+          "sensor_dew_point": "Dew point"
+        },
+        "data_description": {
+          "interval": "Between 30 seconds and 60 minutes.",
+          "min_gap": "No two posts go out closer together than this, whatever triggers them.",
+          "trigger_sensor": "Leave empty to use the wind direction sensor."
+        }
+      }
+    },
+    "error": {
+      "invalid_station_id": "Enter the station ID as shown by Weather Underground (letters and digits).",
+      "invalid_auth": "Weather Underground rejected the station ID or key.",
+      "cannot_connect": "Could not reach Weather Underground.",
+      "invalid_interval": "The interval must be between 30 seconds and 60 minutes."
+    },
+    "abort": {
+      "already_configured": "This station is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Weather Underground station",
+        "data": {
+          "station_key": "Station key",
+          "interval": "Post interval",
+          "min_gap": "Minimum gap between posts",
+          "trigger_sensor": "Trigger sensor (posts when it changes)",
+          "sensor_wind_direction": "Wind direction",
+          "sensor_wind_speed": "Wind speed (sustained)",
+          "sensor_wind_gust": "Wind gust",
+          "sensor_temperature": "Outdoor temperature",
+          "sensor_rain_hour": "Rain over the last hour (or rain rate)",
+          "sensor_rain_day": "Rain since midnight",
+          "sensor_humidity": "Outdoor humidity",
+          "sensor_pressure": "Barometric pressure",
+          "sensor_dew_point": "Dew point"
+        },
+        "data_description": {
+          "interval": "Between 30 seconds and 60 minutes.",
+          "min_gap": "No two posts go out closer together than this, whatever triggers them.",
+          "trigger_sensor": "Leave empty to use the wind direction sensor."
+        }
+      }
+    },
+    "error": {
+      "invalid_station_id": "Enter the station ID as shown by Weather Underground (letters and digits).",
+      "invalid_auth": "Weather Underground rejected the station ID or key.",
+      "cannot_connect": "Could not reach Weather Underground.",
+      "invalid_interval": "The interval must be between 30 seconds and 60 minutes."
+    }
+  }
+}
