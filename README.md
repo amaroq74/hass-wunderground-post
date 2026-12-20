@@ -99,6 +99,33 @@ If you post to Weather Underground from a pyscript or automation today:
 4. Check your station's page on Weather Underground to confirm that data is
    arriving.
 
+## Compared with other software
+
+- **The station's own console.** Many consoles upload to Weather Underground
+  themselves, but only their own sensors. This integration sends whatever Home
+  Assistant has, so readings from different devices can be combined, and a
+  station with no console of its own can still upload.
+- **Station software such as [WeeWX](https://weewx.com/) or Cumulus MX.** These
+  read the station hardware directly, keep an archive and upload to many
+  services. WeeWX posts once per archive record by default, or with rapidfire
+  on every loop packet,
+  [as often as every 2.5 seconds](https://weewx.com/docs/5.2/reference/weewx-options/stdrestful/).
+  This integration sits between the two: it posts on an interval and when the
+  wind direction changes, with a minimum gap. It needs nothing besides Home
+  Assistant, but keeps no archive of its own.
+- **The [WUnderground data uploader](https://community.home-assistant.io/t/wunderground-data-uploader/330332)
+  blueprint.** An automation that builds the upload URL and runs `curl` through
+  a `shell_command`, with the station key in `secrets.yaml`. This integration
+  is set up in the UI with sensor pickers, makes the request itself, never
+  logs the key, waits for the rest of a radio packet after a trigger, and has
+  entities for the last result, turning uploads off and posting now.
+- **[Weather data uploader](https://github.com/lancer73/ha-weather-uploader).**
+  A Home Assistant integration that uploads to many networks, Weather
+  Underground and CWOP among them. If you want one integration for many
+  networks, use it. This one does only Weather Underground and is built around
+  timing: posting as the wind changes, combining posts inside the minimum gap,
+  and sending one matching set of values per radio packet.
+
 ## License
 
 GPLv3. See [LICENSE](LICENSE).
