@@ -1,0 +1,12 @@
+{
+  "domain": "wunderground_post",
+  "name": "Weather Underground Post",
+  "codeowners": ["@amaroq74"],
+  "config_flow": true,
+  "documentation": "https://github.com/amaroq74/hass-wunderground-post",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/amaroq74/hass-wunderground-post/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
