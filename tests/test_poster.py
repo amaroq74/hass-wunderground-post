@@ -1,6 +1,8 @@
 """Tests for the poster: interval, trigger sensor and minimum gap."""
 
 import logging
+from datetime import timedelta
+from unittest.mock import patch
 
 import pytest
 
@@ -185,3 +187,27 @@ async def test_listener_called(hass, aioclient_mock, poster, freezer):
     remove()
     await advance(hass, freezer, 60)
     assert calls == [1]
+
+
+async def test_clock_step_back_does_not_block(hass, aioclient_mock, poster, freezer):
+    p = poster()
+    p.request("button")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert aioclient_mock.call_count == 1
+    freezer.tick(timedelta(hours=-1))
+    await gust(hass, "11")
+    await advance(hass, freezer, 6)
+    assert aioclient_mock.call_count == 2
+
+
+async def test_unexpected_error_recorded(hass, aioclient_mock, poster, freezer):
+    p = poster()
+    with patch(
+        "custom_components.wunderground_post.poster.upload",
+        side_effect=RuntimeError("boom"),
+    ):
+        await advance(hass, freezer, 60)
+    assert p.last_result.ok is False
+    assert p.last_result.error == "internal error: RuntimeError"
+    await advance(hass, freezer, 60)
+    assert p.last_result.ok

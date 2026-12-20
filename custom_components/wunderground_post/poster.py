@@ -152,7 +152,11 @@ class Poster:
             return  # the running post reschedules when it ends
         wait = 0.0
         if self._last_start is not None:
-            wait = self._last_start + self._gap - dt_util.utcnow().timestamp()
+            now = dt_util.utcnow().timestamp()
+            # If the clock stepped backwards, count the last post as just now,
+            # so posts wait one gap, not as long as the step.
+            self._last_start = min(self._last_start, now)
+            wait = self._last_start + self._gap - now
         if wait > 0:
             self._unsub_pending = async_call_later(self.hass, wait, self._fire_job)
             return
@@ -184,6 +188,9 @@ class Poster:
                 await upload(async_get_clientsession(self.hass), params)
             except WuError as err:
                 self._record(trigger, str(err), fields)
+            except Exception as err:  # noqa: BLE001 - keep posting after a bug
+                # The exception text is not logged: it could hold the URL and key.
+                self._record(trigger, f"internal error: {type(err).__name__}", fields)
             else:
                 self._record(trigger, None, fields)
         finally:

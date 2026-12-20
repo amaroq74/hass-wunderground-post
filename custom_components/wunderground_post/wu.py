@@ -98,16 +98,16 @@ async def upload(
         async with asyncio.timeout(timeout):
             async with session.get(URL, params=params) as response:
                 status = response.status
-                body = (await response.text()).strip()
+                body = (await response.text(errors="replace")).strip()
     except TimeoutError:
         raise WuError("timeout") from None
     except aiohttp.ClientError as err:
         raise WuError(f"connection error: {type(err).__name__}") from None
 
+    if "INVALIDPASSWORDID" in body or status == 401:
+        raise WuAuthError("invalid station ID or key")
     if status != 200:
         raise WuError(f"HTTP {status}")
     if body == "success":
         return
-    if "INVALIDPASSWORDID" in body:
-        raise WuAuthError("invalid station ID or key")
     raise WuError(f"unexpected reply: {body[:100]}")

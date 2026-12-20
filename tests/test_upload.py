@@ -66,3 +66,16 @@ async def test_errors_never_contain_key(hass, aioclient_mock, caplog, exc):
     assert err.value.__cause__ is None
     assert err.value.__suppress_context__
     assert KEY not in caplog.text
+
+
+@pytest.mark.parametrize("text", ["INVALIDPASSWORDID|unauthorized", ""])
+async def test_upload_401_is_auth_error(hass, aioclient_mock, text):
+    mock_wu(aioclient_mock, text, status=401)
+    with pytest.raises(WuAuthError):
+        await upload(async_get_clientsession(hass), PARAMS)
+
+
+async def test_upload_undecodable_reply(hass, aioclient_mock):
+    aioclient_mock.get(URL, content=b"\xffbad")
+    with pytest.raises(WuError, match="^unexpected reply: \ufffdbad$"):
+        await upload(async_get_clientsession(hass), PARAMS)
