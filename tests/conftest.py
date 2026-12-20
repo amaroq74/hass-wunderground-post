@@ -1,9 +1,25 @@
 """Shared fixtures and helpers."""
 
+from datetime import timedelta
+from typing import Any
+
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
-from custom_components.wunderground_post.const import FIELDS
+from custom_components.wunderground_post.const import (
+    CONF_INTERVAL,
+    CONF_MIN_GAP,
+    CONF_STATION_ID,
+    CONF_STATION_KEY,
+    CONF_TRIGGER,
+    DOMAIN,
+    FIELDS,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -48,3 +64,39 @@ def set_weather(hass: HomeAssistant) -> None:
         hass.states.async_set(
             f"sensor.test_{field}", value, {"unit_of_measurement": unit}
         )
+
+
+DEFAULT_OPTIONS: dict[str, Any] = {
+    CONF_STATION_KEY: KEY,
+    CONF_INTERVAL: 60,
+    CONF_MIN_GAP: 5,
+    CONF_TRIGGER: "",
+    **SENSOR_OPTIONS,
+}
+
+
+def make_entry(**overrides: Any) -> MockConfigEntry:
+    """Return a config entry for the test station."""
+    return MockConfigEntry(
+        domain=DOMAIN,
+        title=f"Weather Underground {STATION}",
+        data={CONF_STATION_ID: STATION},
+        options=DEFAULT_OPTIONS | overrides,
+        unique_id=STATION,
+    )
+
+
+async def setup_entry(hass: HomeAssistant, **overrides: Any) -> MockConfigEntry:
+    """Add and set up a config entry for the test station."""
+    entry = make_entry(**overrides)
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def advance(hass: HomeAssistant, freezer, seconds: float) -> None:
+    """Move the clock forward and run every timer that is due."""
+    freezer.tick(timedelta(seconds=seconds))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done(wait_background_tasks=True)
