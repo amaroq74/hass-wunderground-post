@@ -7,6 +7,9 @@ direction, changes, so wind shifts show up on Weather Underground as they
 happen. A minimum gap
 keeps the trigger from flooding Weather Underground.
 
+This is an unofficial, community-made integration. It is not affiliated with or
+endorsed by Weather Underground.
+
 ## Installation
 
 1. In HACS, open the menu and choose **Custom repositories**. Add
