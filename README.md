@@ -10,6 +10,8 @@ keeps the trigger from flooding Weather Underground.
 This is an unofficial, community-made integration. It is not affiliated with or
 endorsed by Weather Underground.
 
+See the [project page](https://amaroq.com/ryan/wunderground/) for a write-up of how it works.
+
 ## Installation
 
 1. In HACS, open the menu and choose **Custom repositories**. Add
