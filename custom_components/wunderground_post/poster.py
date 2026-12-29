@@ -35,7 +35,7 @@ from .const import (
     SETTLE_DELAY,
 )
 from .weather import read_weather
-from .wu import WuError, build_params, format_fields, upload
+from .wu import WuAuthError, WuError, build_params, format_fields, upload
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,11 +59,17 @@ class Poster:
     """Uploads weather data to WU for one config entry."""
 
     def __init__(
-        self, hass: HomeAssistant, station_id: str, options: Mapping[str, Any]
+        self,
+        hass: HomeAssistant,
+        station_id: str,
+        options: Mapping[str, Any],
+        on_key_rejected: Callable[[], None] | None = None,
     ) -> None:
         self.hass = hass
         self.station_id = station_id
         self.enabled = True
+        self.key_rejected = False
+        self._on_key_rejected = on_key_rejected
         self.last_result: PostResult | None = None
         self._key: str = options[CONF_STATION_KEY]
         self._interval = timedelta(seconds=options[CONF_INTERVAL])
@@ -104,6 +110,13 @@ class Poster:
     @callback
     def stop(self) -> None:
         """Cancel the timer, the listener, any pending and any running post."""
+        self._stop_requests()
+        if self._task and not self._task.done():
+            self._task.cancel()
+
+    @callback
+    def _stop_requests(self) -> None:
+        """Cancel the timer, the listener and any pending post."""
         for unsub in self._unsubs:
             unsub()
         self._unsubs.clear()
@@ -114,8 +127,6 @@ class Poster:
             self._unsub_settle()
             self._unsub_settle = None
         self._pending = None
-        if self._task and not self._task.done():
-            self._task.cancel()
 
     @callback
     def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -156,6 +167,8 @@ class Poster:
     @callback
     def request(self, trigger: str) -> None:
         """Ask for a post; it goes out as soon as the minimum gap allows."""
+        if self.key_rejected:
+            return
         self._pending = trigger
         self._schedule()
 
@@ -201,6 +214,14 @@ class Poster:
             )
             try:
                 await upload(async_get_clientsession(self.hass), params)
+            except WuAuthError as err:
+                # The same key would only be rejected again, so nothing more is
+                # sent until a new key reloads the entry.
+                self.key_rejected = True
+                self._stop_requests()
+                self._record(trigger, str(err), fields)
+                if self._on_key_rejected:
+                    self._on_key_rejected()
             except WuError as err:
                 self._record(trigger, str(err), fields)
             except Exception as err:  # noqa: BLE001 - keep posting after a bug

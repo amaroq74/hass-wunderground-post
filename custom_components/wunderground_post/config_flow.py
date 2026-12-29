@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import probatio
@@ -208,6 +209,36 @@ class WundergroundPostConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="settings",
             data_schema=settings_schema(values, with_key=False),
+            errors=errors,
+        )
+
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> ConfigFlowResult:
+        """Start when Weather Underground rejects the stored key."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for a new key, check it, and reload the entry with it."""
+        errors: dict[str, str] = {}
+        entry = self._get_reauth_entry()
+        station_id = entry.data[CONF_STATION_ID]
+        if user_input is not None:
+            key = user_input[CONF_STATION_KEY]
+            if error := await validate_credentials(self.hass, station_id, key):
+                errors["base"] = error
+            else:
+                return self.async_update_reload_and_abort(
+                    entry, options={**entry.options, CONF_STATION_KEY: key}
+                )
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=probatio.Schema(
+                {probatio.Required(CONF_STATION_KEY): _password()}
+            ),
+            description_placeholders={"station_id": station_id},
             errors=errors,
         )
 

@@ -18,7 +18,12 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: WundergroundPostConfigEntry
 ) -> bool:
     """Create the poster, add the entities and start the timer."""
-    poster = Poster(hass, entry.data[CONF_STATION_ID], entry.options)
+    poster = Poster(
+        hass,
+        entry.data[CONF_STATION_ID],
+        entry.options,
+        on_key_rejected=lambda: entry.async_start_reauth(hass),
+    )
     entry.runtime_data = poster
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     poster.start()

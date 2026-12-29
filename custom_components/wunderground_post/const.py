@@ -1,7 +1,7 @@
 """Constants for the Weather Underground Post integration."""
 
 DOMAIN = "wunderground_post"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 
 CONF_STATION_ID = "station_id"
 CONF_STATION_KEY = "station_key"

@@ -47,6 +47,13 @@
           "min_gap": "No two posts go out closer together than this, whatever triggers them.",
           "trigger_sensor": "Leave empty to use the wind direction sensor."
         }
+      },
+      "reauth_confirm": {
+        "title": "Weather Underground rejected the station key",
+        "description": "Uploads for {station_id} have stopped. Enter the current station key from your Weather Underground device settings to start them again.",
+        "data": {
+          "station_key": "Station key"
+        }
       }
     },
     "error": {
@@ -90,6 +97,11 @@
       "invalid_auth": "Weather Underground rejected the station ID or key.",
       "cannot_connect": "Could not reach Weather Underground.",
       "invalid_interval": "The interval must be between 30 seconds and 60 minutes."
+    }
+  },
+  "exceptions": {
+    "key_rejected": {
+      "message": "Weather Underground rejected the station key, so uploads have stopped. Enter a new key to start them again."
     }
   }
 }

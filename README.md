@@ -48,6 +48,9 @@ See the [project page](https://amaroq.com/ryan/wunderground/) for a write-up of 
 The key, timing and sensors can be changed later through **Configure** on the
 entry. A changed key is checked again. Saving reloads the entry.
 
+If Weather Underground rejects the key, uploads stop and Home Assistant asks for
+a new one. Uploads start again once the new key is accepted.
+
 ## Fields and units
 
 | Sensor | Sent as | Unit sent |
@@ -86,7 +89,7 @@ One device per station, `Weather Underground <STATION ID>`:
   `fields` (the weather values sent). The station key is never shown or
   logged.
 - **Post now** (button). Requests a post right away, subject to the minimum
-  gap, even when Uploads is off.
+  gap, even when Uploads is off. Shows an error if the key was rejected.
 
 A failed post is logged as a warning once; repeats are logged at debug level
 until posts work again. Failed posts are not retried: the next one carries
