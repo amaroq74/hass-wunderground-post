@@ -14,11 +14,12 @@ See the [project page](https://amaroq.com/ryan/wunderground/) for a write-up of 
 
 ## Installation
 
-1. In HACS, open the menu and choose **Custom repositories**. Add
+1. In [HACS](https://hacs.xyz/), search for **Weather Underground Post**,
+   download it, and restart Home Assistant. (If it doesn't show up, open the
+   HACS menu, choose **Custom repositories** and add
    `https://github.com/amaroq74/hass-wunderground-post` with category
-   **Integration**.
-2. Install **Weather Underground Post** and restart Home Assistant.
-3. Go to **Settings → Devices & services → Add integration → Weather
+   **Integration**.)
+2. Go to **Settings → Devices & services → Add integration → Weather
    Underground Post**.
 
 ## Setup
